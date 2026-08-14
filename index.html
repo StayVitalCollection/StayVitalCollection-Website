@@ -69,6 +69,21 @@ const Crown = (props) => (
 const Bath = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth={props.strokeWidth||2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1z"/><path d="M6 12V5a2 2 0 0 1 2-2h1"/><line x1="7" y1="20" x2="7" y2="22"/><line x1="17" y1="20" x2="17" y2="22"/></svg>
 );
+const Home = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth={props.strokeWidth||2} strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+);
+const Plane = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth={props.strokeWidth||2} strokeLinecap="round" strokeLinejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+);
+const Zap = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth={props.strokeWidth||2} strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+);
+const Target = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth={props.strokeWidth||2} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+);
+const Briefcase = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={props.size||24} height={props.size||24} viewBox="0 0 24 24" fill="none" stroke={props.color||"currentColor"} strokeWidth={props.strokeWidth||2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+);
 
 /* ─── Google Fonts ─── */
 if (!document.querySelector('link[href*="Playfair"]')) {
@@ -185,59 +200,255 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
-/* ─── Quiz Data ─── */
-const quizSteps = [
+/* ─── Identity Gateway ─────────────────────────────────────────
+   The first screen of the quiz. Whichever identity a woman picks routes her
+   to that identity's 4-question set; BUDGET_STEP is appended as question 5.
+   The chosen identity is also threaded into the Vital Plan prompt.
+   ───────────────────────────────────────────────────────────── */
+const IDENTITIES = [
   {
-    label: "The Immediate Fire",
-    question: "If you could wave a magic wand and get one thing back today, what would give you the most immediate relief?",
-    options: [
-      { label: "Mental Bandwidth", sub: "Logistics & decision fatigue", icon: Brain },
-      { label: "Physical Energy", sub: "Sleep & daily stamina", icon: Battery },
-      { label: "Emotional Clarity", sub: "Overwhelm & emotional flooding", icon: CloudRain },
-      { label: "A Complete Reset", sub: "All of the above", icon: RefreshCw },
-    ],
+    id: "caregiver",
+    label: "The Caregiver",
+    tagline: "Elder care · Burnout recovery · Longevity",
+    focus: ["elder-care load", "caregiver burnout recovery", "longevity"],
+    icon: HandHelping,
+    accent: C.sage,
   },
   {
-    label: "The Sandwich Context",
-    question: "Who are you currently managing life for, besides yourself?",
-    options: [
-      { label: "An aging parent or relative", sub: null, icon: Heart },
-      { label: "A partner or spouse with complex needs", sub: null, icon: Users },
-      { label: "Children or teenagers", sub: null, icon: Baby },
-      { label: "Multiple generations", sub: "The full Sandwich", icon: Layers },
-      { label: "Just managing my own health right now", sub: null, icon: User },
-    ],
+    id: "parent",
+    label: "The Parent",
+    tagline: "Family resilience · Energy management · Postpartum & active-parenting recovery",
+    focus: ["family resilience", "energy management", "postpartum and active-parenting recovery"],
+    icon: Baby,
+    accent: C.teal,
   },
   {
-    label: "The Biological Reality",
-    question: "Where are you physically on the hormonal timeline?",
-    options: [
-      { label: "40+ and feeling the shifts", sub: "Poor sleep, brain fog, perimenopause", icon: Moon },
-      { label: "Post-menopause", sub: null, icon: Sun },
-      { label: "Already on HRT, but not fully optimized", sub: null, icon: Thermometer },
-      { label: "Under 40 / Not sure", sub: null, icon: HelpCircle },
-    ],
+    id: "leader",
+    label: "The Career Leader",
+    tagline: "Cognitive performance · Stress modulation · High-output vitality",
+    focus: ["cognitive performance", "stress modulation", "high-output vitality"],
+    icon: Briefcase,
+    accent: C.gold,
   },
   {
-    label: "The Frustration Check",
-    question: "What is the most frustrating advice you keep hearing?",
-    options: [
-      { label: '"Just take a bath and do some yoga."', sub: "Needs real infrastructure, not platitudes", icon: Bath },
-      { label: '"Take this generic drugstore supplement."', sub: "Needs targeted, high-quality products", icon: Leaf },
-      { label: '"You just need to sleep."', sub: "Needs clinical support & specialists", icon: BedDouble },
-      { label: '"Just hire some help."', sub: "Needs vetted, affordable resources", icon: HandHelping },
-    ],
-  },
-  {
-    label: "The Action Tier",
-    question: "If I could hand you a vetted, customized support protocol right now, what is your realistic monthly budget?",
-    options: [
-      { label: "Under $50", sub: "High-impact stacks & DIY tools", icon: DollarSign },
-      { label: "$50 – $150", sub: "Premium wellness & memberships", icon: Gem },
-      { label: "$150+", sub: "Specialist booking & telehealth", icon: Crown },
-    ],
+    id: "all",
+    label: "All of the Above",
+    tagline: "The comprehensive track for every layer at once",
+    focus: ["elder care", "family resilience", "cognitive performance", "whole-system recovery"],
+    icon: Layers,
+    accent: C.ink,
+    badge: "Total Sandwich Generation",
   },
 ];
+
+/* ─── Quiz Data ─── */
+
+/* INVARIANT: exactly 3 options, in ascending tier order.
+   resultData is keyed 0/1/2 by the index chosen here. */
+const BUDGET_STEP = {
+  label: "The Action Tier",
+  question: "If I could hand you a vetted, customized support protocol right now, what is your realistic monthly budget?",
+  options: [
+    { label: "Under $50", sub: "High-impact stacks & DIY tools", icon: DollarSign },
+    { label: "$50 – $150", sub: "Premium wellness & memberships", icon: Gem },
+    { label: "$150+", sub: "Specialist booking & telehealth", icon: Crown },
+  ],
+};
+
+/* INVARIANT: every set has exactly 4 steps, so BUDGET_STEP always lands at
+   index 4. `resultData[answers[4]]` and the prompt's budgetTier depend on it. */
+const QUESTION_SETS = {
+  caregiver: [
+    {
+      label: "The Immediate Fire",
+      question: "What is the primary thief of your vitality right now?",
+      options: [
+        { label: "Emotional exhaustion and the physical demands of elder care", sub: "Anticipatory grief, and a body that never gets to rest", icon: CloudRain },
+        { label: "Coordination overload", sub: "Appointments, insurance, medications, siblings", icon: Brain },
+        { label: "Broken sleep and no recovery window", sub: "Night wakings, lifting, always being on call", icon: Battery },
+        { label: "A complete reset", sub: "All of the above", icon: RefreshCw },
+      ],
+    },
+    {
+      label: "The Care Context",
+      question: "Who are you carrying right now, besides yourself?",
+      options: [
+        { label: "An aging parent living in my home", sub: null, icon: Home },
+        { label: "A parent or relative I manage from a distance", sub: "Long-distance caregiving", icon: Plane },
+        { label: "A partner or spouse with complex medical needs", sub: null, icon: Users },
+        { label: "More than one elder at the same time", sub: null, icon: Layers },
+      ],
+    },
+    {
+      label: "The Biological Reality",
+      question: "Where are you physically on the hormonal timeline?",
+      options: [
+        { label: "40+ and feeling the shifts", sub: "Poor sleep, brain fog, perimenopause", icon: Moon },
+        { label: "Post-menopause", sub: null, icon: Sun },
+        { label: "Already on HRT, but not fully optimized", sub: null, icon: Thermometer },
+        { label: "Under 40 / Not sure", sub: null, icon: HelpCircle },
+      ],
+    },
+    {
+      label: "The Frustration Check",
+      question: "What is the most frustrating advice you keep hearing?",
+      options: [
+        { label: '"Make sure you take time for yourself."', sub: "Needs real respite infrastructure, not platitudes", icon: Bath },
+        { label: '"Take this generic drugstore supplement."', sub: "Needs targeted, high-quality products", icon: Leaf },
+        { label: '"You just need to sleep."', sub: "Needs clinical support & specialists", icon: BedDouble },
+        { label: '"Just hire some help."', sub: "Needs vetted, affordable resources", icon: HandHelping },
+      ],
+    },
+  ],
+  parent: [
+    {
+      label: "The Immediate Fire",
+      question: "What is the primary thief of your vitality right now?",
+      options: [
+        { label: "Fragmented sleep and 'always-on' mental load", sub: "School schedules, toddler energy, night wakings", icon: Moon },
+        { label: "Physical depletion that never resolved", sub: "Postpartum recovery, nursing, constant motion", icon: Battery },
+        { label: "The invisible load of running everyone's life", sub: "Every calendar, every form, every reminder", icon: Brain },
+        { label: "A complete reset", sub: "All of the above", icon: RefreshCw },
+      ],
+    },
+    {
+      label: "The Family Context",
+      question: "Who is under your roof right now?",
+      options: [
+        { label: "A baby or toddler", sub: "Ages 0–4", icon: Baby },
+        { label: "School-age kids", sub: "Ages 5–12", icon: Home },
+        { label: "Teenagers", sub: "More independence, higher emotional stakes", icon: Users },
+        { label: "Multiple ages at once", sub: null, icon: Layers },
+      ],
+    },
+    {
+      label: "The Biological Reality",
+      question: "Where are you on your postpartum and hormonal timeline?",
+      options: [
+        { label: "Postpartum", sub: "Within the first 18 months", icon: Heart },
+        { label: "Past postpartum, but never fully recovered", sub: "Depletion that outlasted the newborn phase", icon: Battery },
+        { label: "35+ and feeling the first shifts", sub: "Sleep changes, brain fog, cycle changes", icon: Moon },
+        { label: "Under 35 / Not sure", sub: null, icon: HelpCircle },
+      ],
+    },
+    {
+      label: "The Frustration Check",
+      question: "What is the most frustrating advice you keep hearing?",
+      options: [
+        { label: '"Sleep when the baby sleeps."', sub: "Needs real recovery infrastructure, not platitudes", icon: BedDouble },
+        { label: '"Just keep taking your prenatal."', sub: "Needs targeted repletion for what parenting actually drains", icon: Leaf },
+        { label: '"It\'s just a season — it\'ll pass."', sub: "Needs clinical support, not waiting it out", icon: Clock },
+        { label: '"Just get a sitter and take a night off."', sub: "Needs vetted, affordable, repeatable help", icon: HandHelping },
+      ],
+    },
+  ],
+  leader: [
+    {
+      label: "The Immediate Fire",
+      question: "What is the primary thief of your vitality right now?",
+      options: [
+        { label: "Decision fatigue and a high-cortisol work environment", sub: "Too many calls, too little recovery", icon: Brain },
+        { label: "Unreliable energy through long output days", sub: "Afternoon crashes, caffeine dependence", icon: Battery },
+        { label: "Wired but tired — I can't switch off at night", sub: "Sleep onset, 3am waking, racing mind", icon: Moon },
+        { label: "A complete reset", sub: "All of the above", icon: RefreshCw },
+      ],
+    },
+    {
+      label: "The Output Context",
+      question: "What does your work demand of you most?",
+      options: [
+        { label: "Constant decisions and context switching", sub: "Back-to-back, all day", icon: Zap },
+        { label: "Performing in the room", sub: "Presenting, pitching, leading", icon: Target },
+        { label: "Deep, uninterrupted cognitive work", sub: "Focus is the whole job", icon: FileText },
+        { label: "Travel and on-call schedules with no fixed rhythm", sub: "Time zones, late nights, no routine", icon: Plane },
+      ],
+    },
+    {
+      label: "The Biological Reality",
+      question: "Where are you physically on the hormonal timeline?",
+      options: [
+        { label: "40+ and feeling the shifts", sub: "Brain fog and word-finding in high-stakes moments", icon: Moon },
+        { label: "Post-menopause", sub: "Rebuilding cognitive and physical baseline", icon: Sun },
+        { label: "Already on HRT, but not fully optimized", sub: null, icon: Thermometer },
+        { label: "Under 40 / Not sure", sub: null, icon: HelpCircle },
+      ],
+    },
+    {
+      label: "The Frustration Check",
+      question: "What is the most frustrating advice you keep hearing?",
+      options: [
+        { label: '"Just meditate for ten minutes."', sub: "Needs real stress infrastructure, not platitudes", icon: Bath },
+        { label: '"Take a generic nootropic or energy drink."', sub: "Needs targeted, clinically-grounded products", icon: Leaf },
+        { label: '"You just need better work-life balance."', sub: "Needs clinical support & specialists", icon: BedDouble },
+        { label: '"Just delegate more."', sub: "Needs vetted resources that actually offload the work", icon: HandHelping },
+      ],
+    },
+  ],
+  all: [
+    {
+      label: "The Immediate Fire",
+      question: "If you could wave a magic wand and get one thing back today, what would give you the most immediate relief?",
+      options: [
+        { label: "Mental Bandwidth", sub: "Logistics & decision fatigue across every role", icon: Brain },
+        { label: "Physical Energy", sub: "Sleep & daily stamina", icon: Battery },
+        { label: "Emotional Clarity", sub: "Overwhelm & emotional flooding", icon: CloudRain },
+        { label: "A Complete Reset", sub: "All of the above", icon: RefreshCw },
+      ],
+    },
+    {
+      label: "The Sandwich Context",
+      question: "Which layers are you carrying at the same time?",
+      options: [
+        { label: "An aging parent and children under my roof", sub: "The classic sandwich", icon: Layers },
+        { label: "Elders, children, and a demanding career", sub: "The full triple load", icon: Zap },
+        { label: "A partner with complex needs, plus everything else", sub: null, icon: Users },
+        { label: "Multiple elders and multiple children", sub: null, icon: Home },
+      ],
+    },
+    {
+      label: "The Biological Reality",
+      question: "Where are you physically on the hormonal timeline?",
+      options: [
+        { label: "40+ and feeling the shifts", sub: "Poor sleep, brain fog, perimenopause", icon: Moon },
+        { label: "Post-menopause", sub: null, icon: Sun },
+        { label: "Already on HRT, but not fully optimized", sub: null, icon: Thermometer },
+        { label: "Under 40 / Not sure", sub: null, icon: HelpCircle },
+      ],
+    },
+    {
+      label: "The Frustration Check",
+      question: "What is the most frustrating advice you keep hearing?",
+      options: [
+        { label: '"Just take a bath and do some yoga."', sub: "Needs real infrastructure, not platitudes", icon: Bath },
+        { label: '"Take this generic drugstore supplement."', sub: "Needs targeted, high-quality products", icon: Leaf },
+        { label: '"You just need to sleep."', sub: "Needs clinical support & specialists", icon: BedDouble },
+        { label: '"Just hire some help."', sub: "Needs vetted, affordable resources", icon: HandHelping },
+      ],
+    },
+  ],
+};
+
+function getQuizSteps(identityId) {
+  const set = QUESTION_SETS[identityId];
+  if (!set) console.warn("[quiz] unknown identity, falling back to 'all':", identityId);
+  return [...(set || QUESTION_SETS.all), BUDGET_STEP];
+}
+
+function getIdentity(identityId) {
+  return IDENTITIES.find((x) => x.id === identityId) || IDENTITIES[3];
+}
+
+/* Segmentation for affiliate routing. Deliberately pushes only the identity
+   bucket and budget tier — never the raw answers, since the quiz collects
+   perimenopause/HRT status that does not belong in an ad-tech layer.
+   No-ops silently if GTM/GA4 is never installed. */
+function trackIdentity(identityId, extra) {
+  try {
+    if (typeof window === "undefined") return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: "vital_identity_selected", vital_identity: identityId, ...extra });
+  } catch (e) { /* analytics must never break the quiz */ }
+}
 
 const resultData = {
   0: { title: "Your Essentials Protocol", desc: "A high-impact, budget-friendly stack of vetted supplements and DIY wellness tools — curated for maximum relief under $50/month.", cta1: "View My Supplement Stack", cta2: "Download My Protocol PDF", Icon: Leaf },
@@ -249,8 +460,8 @@ const resultData = {
 const VITAL_PLAN_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_API_KEY = ""; // Required: set your Anthropic API key
 
-function buildQuizProfile(answers) {
-  return quizSteps.map((step, i) => ({
+function buildQuizProfile(answers, identityId) {
+  return getQuizSteps(identityId).map((step, i) => ({
     category: step.label,
     question: step.question,
     answer: step.options[answers[i]]?.label || "Not answered",
@@ -258,14 +469,18 @@ function buildQuizProfile(answers) {
   }));
 }
 
-async function generateVitalPlan(answers) {
-  const profile = buildQuizProfile(answers);
+async function generateVitalPlan(answers, identityId) {
+  const identity = getIdentity(identityId);
+  const profile = buildQuizProfile(answers, identityId);
   const budgetTier = answers[4] ?? 0;
   const tierLabel = ["Under $50/month", "$50–$150/month", "$150+/month"][budgetTier];
 
-  const prompt = `You are a compassionate wellness expert at StayVital Collection, a company helping women — especially those in the "sandwich generation" caring for aging parents, children, and themselves — build personalized health and wellness protocols.
+  const prompt = `You are a compassionate wellness expert at StayVital Collection, a company helping women who are bearing the load — caring for aging parents, raising children, leading demanding careers, or all of it at once — build personalized health and wellness protocols.
 
 Based on the following quiz responses, generate a personalized "Vital Plan."
+
+Vital Identity: ${identity.label} — ${identity.tagline}
+Primary focus areas for this identity: ${identity.focus.join(", ")}
 
 Quiz Responses:
 ${profile.map(p => `- ${p.category}: ${p.answer}${p.detail ? ` (${p.detail})` : ""}`).join("\n")}
@@ -292,6 +507,8 @@ Guidelines:
 - Be warm and empathetic, never clinical or preachy
 - Reference their specific answers so it feels truly personalized
 - Keep recommendations realistic for their budget tier
+- This user self-identified as ${identity.label}. Frame the entire plan through that lens; the "focusAreas" array must reflect ${identity.focus.join(", ")}
+- Acknowledge her identity in the summary using her own lived framing, not the label verbatim
 - Use plain language, no medical jargon
 - Do not use emojis`;
 
@@ -330,6 +547,10 @@ export default function StayVitalLanding() {
   const [planLoading, setPlanLoading] = useState(false);
   const [vitalPlan, setVitalPlan] = useState(null);
   const [planError, setPlanError] = useState(false);
+  // identityId === null IS the gateway — no separate "showGateway" flag to fall out of sync.
+  const [identityId, setIdentityId] = useState(null);
+  const [identityPick, setIdentityPick] = useState(null); // selection highlight during the 380ms delay
+  const advanceTimer = useRef(null);
 
   useEffect(() => {
     const fn = () => setScrollY(window.scrollY);
@@ -342,33 +563,67 @@ export default function StayVitalLanding() {
     return () => { document.body.style.overflow = ""; };
   }, [quizOpen]);
 
+  // Deps stay [quizDone] on purpose — adding identityId here could double-fire the API call.
   useEffect(() => {
-    if (quizDone && !vitalPlan && !planLoading && !planError) {
+    if (quizDone && identityId && !vitalPlan && !planLoading && !planError) {
+      trackIdentity(identityId, { event: "vital_quiz_completed", budget_tier: answers[4] ?? 0 });
       setPlanLoading(true);
-      generateVitalPlan(answers)
+      generateVitalPlan(answers, identityId)
         .then((plan) => { setVitalPlan(plan); setPlanLoading(false); })
         .catch(() => { setPlanError(true); setPlanLoading(false); });
     }
   }, [quizDone]);
 
+  const selectIdentity = (id) => {
+    setIdentityPick(id);
+    trackIdentity(id);
+    clearTimeout(advanceTimer.current);
+    advanceTimer.current = setTimeout(() => {
+      // Answer indices are meaningless across question sets — wipe on a real switch.
+      if (id !== identityId) {
+        setAnswers([]);
+        setQuizStep(0);
+        setQuizDone(false);
+        setVitalPlan(null);
+        setPlanLoading(false);
+        setPlanError(false);
+      }
+      setIdentityId(id);
+    }, 380);
+  };
+
+  const backToGateway = () => {
+    clearTimeout(advanceTimer.current);
+    setIdentityId(null);
+    setIdentityPick(null);
+  };
+
   const selectAnswer = (idx) => {
     const next = [...answers];
     next[quizStep] = idx;
     setAnswers(next);
-    if (quizStep < quizSteps.length - 1) {
-      setTimeout(() => setQuizStep(quizStep + 1), 380);
+    clearTimeout(advanceTimer.current);
+    if (quizStep < steps.length - 1) {
+      advanceTimer.current = setTimeout(() => setQuizStep(quizStep + 1), 380);
     } else {
-      setTimeout(() => setQuizDone(true), 380);
+      advanceTimer.current = setTimeout(() => setQuizDone(true), 380);
     }
   };
 
-  const resetQuiz = () => { setQuizStep(0); setAnswers([]); setQuizDone(false); setQuizOpen(false); setVitalPlan(null); setPlanLoading(false); setPlanError(false); };
+  const resetQuiz = () => {
+    clearTimeout(advanceTimer.current); // otherwise a pending advance re-opens mid-flow
+    setQuizStep(0); setAnswers([]); setQuizDone(false); setQuizOpen(false);
+    setVitalPlan(null); setPlanLoading(false); setPlanError(false);
+    setIdentityId(null); setIdentityPick(null);
+  };
 
   const serif = "'Playfair Display', Didot, Georgia, serif";
   const sans = "'Jost', 'Helvetica Neue', sans-serif";
   const pad = "px-6 md:px-12 lg:px-24 xl:px-32";
 
   const result = quizDone ? resultData[answers[4] ?? 0] : null;
+  const identity = identityId ? getIdentity(identityId) : null;
+  const steps = identityId ? getQuizSteps(identityId) : [];
 
   return (
     <div style={{ fontFamily: sans, backgroundColor: C.cream, color: C.ink, minHeight: "100vh" }}>
@@ -418,7 +673,7 @@ export default function StayVitalLanding() {
         </Reveal>
         <Reveal delay={0.3}>
           <p className="mt-8 text-base md:text-lg max-w-xl leading-relaxed" style={{ color: C.inkMid, fontWeight: 300 }}>
-            The first AI-powered care concierge for women balancing career, longevity, and the sandwich generation. Vetted products. Real protocols. Answers in 90 seconds.
+            The first AI-powered care concierge for the women bearing the load — caregivers, parents, and career leaders. Choose your identity, get your protocol. Vetted products. Answers in 90 seconds.
           </p>
         </Reveal>
         <Reveal delay={0.42}>
@@ -467,7 +722,7 @@ export default function StayVitalLanding() {
           </Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4 lg:gap-8">
             {[
-              { step: "01", icon: Clock, title: "90-Second Triage", desc: "Five targeted questions identify your exact struggle — energy, hormones, caregiver stress, budget — and route you to your personalized path." },
+              { step: "01", icon: Clock, title: "90-Second Triage", desc: "Choose your Vital Identity — Caregiver, Parent, Career Leader, or all of it — then five questions written for that life identify your exact struggle and route you to your personalized path." },
               { step: "02", icon: FileText, title: "Instant Custom Protocol", desc: "Your personalized Vitality Protocol is generated immediately — specific products, dosages, and timing, not generic advice." },
               { step: "03", icon: ShoppingBag, title: "Buy or Book. Tonight.", desc: "Pre-loaded supplement carts ship tomorrow. Vetted specialist bookings open this week. Action, not information." },
             ].map((item, i) => (
@@ -632,7 +887,7 @@ export default function StayVitalLanding() {
         </Reveal>
         <Reveal delay={0.2}>
           <p className="text-base max-w-lg mx-auto mb-10" style={{ color: C.inkMid, fontWeight: 300 }}>
-            Five questions. Ninety seconds. A personalized plan built for your stage of life, your symptoms, and your caregiving reality.
+            Choose your identity. Five questions. Ninety seconds. A personalized plan built for your stage of life, your symptoms, and whatever you are actually carrying — elders, children, a career, or all three.
           </p>
         </Reveal>
         <Reveal delay={0.3}>
@@ -691,20 +946,72 @@ export default function StayVitalLanding() {
               <X size={16} color={C.ink} />
             </button>
 
-            {!quizDone ? (
+            {!identityId ? (
+              /* ═══ IDENTITY GATEWAY ═══ */
               <div className="p-7 md:p-10">
+                <p className="text-xs tracking-widest uppercase mb-3" style={{ color: C.gold, letterSpacing: 3 }}>Step One</p>
+                <h3 className="text-xl md:text-2xl mb-2" style={{ fontFamily: serif, fontWeight: 500, lineHeight: 1.3 }}>
+                  Choose your current Intergenerational Vital Identity.
+                </h3>
+                <p className="text-sm mb-7" style={{ color: C.inkMid, fontWeight: 300, lineHeight: 1.6 }}>
+                  This shapes every question that follows.
+                </p>
+                <div className="space-y-2.5">
+                  {IDENTITIES.map((idn) => {
+                    const IdnIcon = idn.icon;
+                    const sel = identityPick === idn.id;
+                    return (
+                      <button
+                        key={idn.id}
+                        onClick={() => selectIdentity(idn.id)}
+                        className="w-full flex items-center gap-3.5 p-4 rounded-xl text-left transition-all duration-300"
+                        style={{ backgroundColor: sel ? C.goldLight : "transparent", border: `1px solid ${sel ? C.gold : C.inkLight}` }}
+                        onMouseEnter={(e) => { if (!sel) { e.currentTarget.style.borderColor = C.goldMid; e.currentTarget.style.backgroundColor = "rgba(200,155,60,0.04)"; } }}
+                        onMouseLeave={(e) => { if (!sel) { e.currentTarget.style.borderColor = C.inkLight; e.currentTarget.style.backgroundColor = "transparent"; } }}
+                      >
+                        <div className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: sel ? `${C.gold}25` : `${idn.accent}15` }}>
+                          <IdnIcon size={18} color={sel ? C.gold : idn.accent} strokeWidth={1.5} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="text-sm font-medium block" style={{ color: C.ink }}>{idn.label}</span>
+                          <span className="text-xs block mt-0.5" style={{ color: C.inkMid, fontWeight: 300, lineHeight: 1.45 }}>{idn.tagline}</span>
+                          {idn.badge && (
+                            <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] tracking-wider uppercase font-medium" style={{ backgroundColor: C.goldLight, color: C.gold }}>
+                              {idn.badge}
+                            </span>
+                          )}
+                        </div>
+                        {sel
+                          ? <Check size={16} color={C.gold} className="flex-shrink-0" />
+                          : <ChevronRight size={16} color={C.inkMid} className="flex-shrink-0" style={{ opacity: 0.5 }} />}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs mt-6 text-center" style={{ color: C.inkMid, fontWeight: 300 }}>5 questions · 90 seconds · Completely free</p>
+              </div>
+            ) : !quizDone ? (
+              <div className="p-7 md:p-10" style={{ animation: "modalIn 0.35s cubic-bezier(.16,1,.3,1)" }} key={identityId}>
+                <button
+                  onClick={backToGateway}
+                  className="inline-flex items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full text-[11px] font-medium"
+                  style={{ backgroundColor: C.goldLight, color: C.gold }}
+                  title="Change identity"
+                >
+                  <identity.icon size={11} color={C.gold} /> {identity.label}
+                </button>
                 <div className="flex gap-1.5 mb-6">
-                  {quizSteps.map((_, i) => (
+                  {steps.map((_, i) => (
                     <div key={i} className="h-1 flex-1 rounded-full transition-all duration-500" style={{ backgroundColor: i <= quizStep ? C.gold : C.inkLight }} />
                   ))}
                 </div>
-                <p className="text-xs tracking-widest uppercase mb-1" style={{ color: C.gold, letterSpacing: 3 }}>{quizSteps[quizStep].label}</p>
-                <p className="text-xs mb-5" style={{ color: C.inkMid }}>Question {quizStep + 1} of {quizSteps.length}</p>
+                <p className="text-xs tracking-widest uppercase mb-1" style={{ color: C.gold, letterSpacing: 3 }}>{steps[quizStep].label}</p>
+                <p className="text-xs mb-5" style={{ color: C.inkMid }}>Question {quizStep + 1} of {steps.length}</p>
                 <h3 className="text-lg md:text-xl mb-7" style={{ fontFamily: serif, fontWeight: 500, lineHeight: 1.35 }} key={quizStep}>
-                  {quizSteps[quizStep].question}
+                  {steps[quizStep].question}
                 </h3>
                 <div className="space-y-2.5" key={`o-${quizStep}`}>
-                  {quizSteps[quizStep].options.map((opt, i) => {
+                  {steps[quizStep].options.map((opt, i) => {
                     const Icon = opt.icon;
                     const sel = answers[quizStep] === i;
                     return (
@@ -728,11 +1035,13 @@ export default function StayVitalLanding() {
                     );
                   })}
                 </div>
-                {quizStep > 0 && (
-                  <button onClick={() => setQuizStep(quizStep - 1)} className="flex items-center gap-1 mt-6 text-xs" style={{ color: C.inkMid }}>
-                    <ChevronLeft size={14} /> Back
-                  </button>
-                )}
+                <button
+                  onClick={() => { if (quizStep === 0) backToGateway(); else setQuizStep(quizStep - 1); }}
+                  className="flex items-center gap-1 mt-6 text-xs"
+                  style={{ color: C.inkMid }}
+                >
+                  <ChevronLeft size={14} /> {quizStep === 0 ? "Change identity" : "Back"}
+                </button>
               </div>
             ) : (
               <div className="p-7 md:p-10">
@@ -794,7 +1103,9 @@ export default function StayVitalLanding() {
                         <Sparkles size={24} color={C.gold} />
                       </div>
                       <h3 className="text-2xl md:text-3xl mb-1" style={{ fontFamily: serif, fontWeight: 500 }}>Your Vital Plan</h3>
-                      <p className="text-xs tracking-widest uppercase" style={{ color: C.gold, letterSpacing: 3 }}>Personalized Protocol</p>
+                      <p className="text-xs tracking-widest uppercase" style={{ color: C.gold, letterSpacing: 3 }}>
+                        {identity ? `${identity.label} Track` : "Personalized Protocol"}
+                      </p>
                     </div>
 
                     {/* Summary */}
