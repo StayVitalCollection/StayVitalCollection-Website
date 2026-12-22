@@ -16,7 +16,6 @@ import {
   Sun,
   Pill,
   Users,
-  Download,
   Star,
 } from "lucide-react";
 
@@ -539,6 +538,25 @@ Guidelines:
   return JSON.parse(text);
 }
 
+/* ─── Starter Kit signup (Systeme.io) ───
+   Values come from the inline form's "Script" button in Systeme.io:
+   <script id="..." src="..."></script>
+   The script is public by design. Never put a Systeme.io API key here. */
+const SYSTEME_FORM = { id: "", src: "" };
+
+function SystemeForm() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const script = document.createElement("script");
+    if (SYSTEME_FORM.id) script.id = SYSTEME_FORM.id;
+    script.src = SYSTEME_FORM.src;
+    el.appendChild(script);
+    return () => { el.replaceChildren(); };
+  }, []);
+  return <div ref={ref} />;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    MAIN
    ═══════════════════════════════════════════════════════════════ */
@@ -547,8 +565,6 @@ export default function StayVitalLanding() {
   const [quizStep, setQuizStep] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [quizDone, setQuizDone] = useState(false);
-  const [emailInput, setEmailInput] = useState("");
-  const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [planLoading, setPlanLoading] = useState(false);
   const [vitalPlan, setVitalPlan] = useState(null);
@@ -821,7 +837,8 @@ export default function StayVitalLanding() {
         </div>
       </section>
 
-      {/* ═══ LEAD MAGNET ═══ */}
+      {/* ═══ LEAD MAGNET (hidden until the signup form is connected) ═══ */}
+      {SYSTEME_FORM.src && (
       <section className={`${pad} py-20 md:py-32`} style={{ backgroundColor: C.creamLight }}>
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center">
@@ -859,35 +876,13 @@ export default function StayVitalLanding() {
                 </ul>
               </Reveal>
               <Reveal delay={0.35}>
-                {!emailSubmitted ? (
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <input type="email" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} placeholder="Your email address"
-                      className="flex-1 px-5 py-3.5 rounded-full text-sm outline-none"
-                      style={{ backgroundColor: C.cream, border: `1px solid ${C.inkLight}`, fontFamily: sans, color: C.ink }}
-                      onFocus={(e) => { e.target.style.borderColor = C.gold; }}
-                      onBlur={(e) => { e.target.style.borderColor = C.inkLight; }}
-                    />
-                    <button
-                      onClick={() => emailInput && setEmailSubmitted(true)}
-                      className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-medium whitespace-nowrap"
-                      style={{ backgroundColor: C.ink, color: C.cream, transition: "all 0.3s" }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = C.teal; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = C.ink; }}
-                    >
-                      <Download size={16} /> Get the Kit
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 px-6 py-4 rounded-full" style={{ backgroundColor: "rgba(124,140,110,0.1)" }}>
-                    <Check size={18} color={C.sage} />
-                    <span className="text-sm" style={{ color: C.sage, fontWeight: 500 }}>Check your inbox — your Starter Kit is on the way.</span>
-                  </div>
-                )}
+                <SystemeForm />
               </Reveal>
             </div>
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══ FINAL CTA ═══ */}
       <section className={`${pad} py-24 md:py-36 text-center`} style={{ background: `linear-gradient(180deg, ${C.cream} 0%, rgba(200,155,60,0.08) 100%)` }}>
